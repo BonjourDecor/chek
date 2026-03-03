@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DECOR BONJOUR — Товарный чек</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --gold: #B8964E;
+    --gold-light: #D4AF6A;
+    --gold-dark: #96783E;
+    --black: #1A1A1A;
+    --white: #FFFFFF;
+    --gray-50: #FAFAFA;
+    --gray-100: #F5F5F5;
+    --gray-200: #E8E8E8;
+    --gray-300: #D1D1D1;
+    --gray-500: #888888;
+    --gray-700: #555555;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--black);
+    background: var(--gray-100);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ===== PAGE CONTAINER ===== */
+.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 20px auto;
+    padding: 18mm 16mm 14mm;
+    background: var(--white);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+/* ===== HEADER ===== */
+.header {
+    text-align: center;
+    margin-bottom: 6mm;
+    position: relative;
+}
+
+.header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 10px auto 0;
+}
+
+.company-name {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: var(--black);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.company-details {
+    font-size: 10.5px;
+    color: var(--gray-700);
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+}
+
+.company-details span {
+    display: inline;
+}
+
+.company-details .sep {
+    display: inline-block;
+    width: 1px;
+    height: 10px;
+    background: var(--gold);
+    margin: 0 8px;
+    vertical-align: middle;
+    opacity: 0.6;
+}
+
+.receipt-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-top: 5mm;
+    text-align: center;
+}
+
+/* ===== FORM ROWS ===== */
+.form-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 4mm;
+}
+
+.form-group {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--gray-700);
+    white-space: nowrap;
+    min-width: fit-content;
+}
+
+.form-group input {
+    flex: 1;
+    border: none;
+    border-bottom: 1px solid var(--gray-300);
+    padding: 4px 2px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    color: var(--black);
+    background: transparent;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+    border-bottom-color: var(--gold);
+}
+
+.form-group input[type="date"] {
+    cursor: pointer;
+}
+
+/* ===== TABLE ===== */
+.table-container {
+    margin-top: 4mm;
+    margin-bottom: 3mm;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead th {
+    background: var(--black);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 8px 6px;
+    text-align: center;
+    border: 1px solid var(--black);
+}
+
+thead th:first-child { border-radius: 3px 0 0 0; }
+thead th:last-child { border-radius: 0 3px 0 0; }
+
+tbody td {
+    border: 1px solid var(--gray-200);
+    padding: 3px 4px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+tbody td:nth-child(1) {
+    width: 42px;
+    color: var(--gray-500);
+    font-weight: 500;
+}
+
+tbody td:nth-child(2) { text-align: left; width: auto; }
+tbody td:nth-child(3) { width: 90px; }
+tbody td:nth-child(4) { width: 72px; }
+tbody td:nth-child(5) { width: 95px; }
+tbody td:nth-child(6) { width: 95px; font-weight: 600; }
+tbody td:nth-child(7) { width: 36px; }
+
+tbody td input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: inherit;
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--black);
+    outline: none;
+    padding: 4px 2px;
+}
+
+tbody td input:focus {
+    background: var(--gray-50);
+}
+
+tbody td input.name-input { text-align: left; }
+tbody td input.number-input { text-align: center; }
+tbody td .sum-display { font-weight: 600; color: var(--black); }
+
+.delete-row-btn {
+    background: none;
+    border: none;
+    color: var(--gray-300);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 4px;
+    line-height: 1;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete-row-btn:hover { color: #D44; }
+
+tbody tr:hover { background: var(--gray-50); }
+
+/* ===== ADD BUTTON ===== */
+.add-row-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2mm;
+    padding: 6px 16px;
+    border: 1px dashed var(--gold);
+    background: transparent;
+    color: var(--gold-dark);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.add-row-btn:hover {
+    background: rgba(184, 150, 78, 0.08);
+    border-color: var(--gold-dark);
+}
+
+/* ===== DISCOUNT BLOCK ===== */
+.discount-block {
+    margin-top: 4mm;
+    margin-bottom: 4mm;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.discount-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--gray-300);
+    background: var(--white);
+    color: var(--gray-700);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.discount-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-dark);
+}
+
+.discount-btn.active {
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
+}
+
+.discount-input-wrap {
+    display: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.discount-input-wrap.visible {
+    display: inline-flex;
+}
+
+.discount-input-wrap input {
+    width: 80px;
+    border: none;
+    border-bottom: 1.5px solid var(--gold);
+    padding: 4px 2px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black);
+    background: transparent;
+    outline: none;
+    text-align: center;
+}
+
+.discount-input-wrap .unit {
+    font-size: 12px;
+    color: var(--gray-700);
+    font-weight: 500;
+}
+
+.remove-discount-btn {
+    background: none;
+    border: none;
+    color: var(--gray-500);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    transition: color 0.2s;
+}
+
+.remove-discount-btn:hover { color: #D44; }
+
+/* ===== TOTALS ===== */
+.totals-block {
+    margin-top: 4mm;
+    border-top: 2px solid var(--black);
+    padding-top: 3mm;
+}
+
+.totals-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    padding: 2px 0;
+    gap: 12px;
+}
+
+.totals-row .label {
+    font-size: 12px;
+    color: var(--gray-700);
+    text-align: right;
+    min-width: 140px;
+}
+
+.totals-row .value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--black);
+    min-width: 120px;
+    text-align: right;
+}
+
+.totals-row.grand-total {
+    margin-top: 2px;
+    padding-top: 4px;
+    border-top: 1px solid var(--gray-200);
+}
+
+.totals-row.grand-total .label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--black);
+}
+
+.totals-row.grand-total .value {
+    font-size: 16px;
+    color: var(--gold-dark);
+    font-weight: 700;
+}
+
+.sum-words {
+    margin-top: 3mm;
+    font-size: 11.5px;
+    color: var(--gray-700);
+    font-style: italic;
+    text-align: right;
+    line-height: 1.5;
+}
+
+.sum-words strong {
+    color: var(--black);
+    font-style: normal;
+}
+
+/* ===== PAYMENT BLOCK ===== */
+.payment-block {
+    margin-top: 5mm;
+    padding-top: 3mm;
+    border-top: 1px solid var(--gray-200);
+}
+
+.payment-block .form-row {
+    margin-bottom: 0;
+}
+
+.payment-block .form-group label {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.remainder-value {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--black);
+    padding: 4px 2px;
+    border-bottom: 1px solid transparent;
+}
+
+/* ===== SIGNATURES ===== */
+.signatures-block {
+    margin-top: 8mm;
+    display: flex;
+    gap: 30px;
+}
+
+.signature-col {
+    flex: 1;
+}
+
+.signature-col .sig-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+}
+
+.signature-col .sig-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.signature-col .sig-row .sig-field-label {
+    font-size: 11px;
+    color: var(--gray-500);
+    white-space: nowrap;
+}
+
+.signature-col .sig-row .sig-line {
+    flex: 1;
+    border-bottom: 1px solid var(--gray-300);
+    min-height: 20px;
+    font-size: 12px;
+    color: var(--black);
+    padding-bottom: 2px;
+}
+
+.signature-col .sig-row input.sig-input {
+    flex: 1;
+    border: none;
+    border-bottom: 1px solid var(--gray-300);
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--black);
+    background: transparent;
+    outline: none;
+    padding: 2px 2px 2px;
+}
+
+.signature-col .sig-row input.sig-input:focus {
+    border-bottom-color: var(--gold);
+}
+
+/* ===== PRINT BUTTON ===== */
+.print-section {
+    text-align: center;
+    margin-top: 6mm;
+}
+
+.print-btn {
+    padding: 10px 40px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.25s;
+}
+
+.print-btn:hover {
+    background: var(--gold-dark);
+}
+
+/* ===== FOOTER ACCENT ===== */
+.page-footer-accent {
+    position: absolute;
+    bottom: 10mm;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* ===== DISCOUNT ROW HIDDEN TEXT ===== */
+.discount-info { display: none; }
+.discount-info.visible {
+    display: block;
+}
+
+/* ==============================
+   PRINT STYLES
+   ============================== */
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm 10mm 10mm;
+    }
+
+    body {
+        background: white;
+        font-size: 12px;
+    }
+
+    .page {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    /* Hide interactive elements */
+    .no-print,
+    .add-row-btn,
+    .delete-row-btn,
+    .discount-block,
+    .print-section,
+    .print-btn {
+        display: none !important;
+    }
+
+    /* Inputs as plain text */
+    input,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+        border: none !important;
+        border-bottom: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        -webkit-appearance: none;
+        padding: 0 !important;
+        font-family: var(--font-body);
+    }
+
+    .form-group input {
+        border-bottom: 1px solid var(--gray-300) !important;
+    }
+
+    /* Table */
+    thead th {
+        background: var(--black) !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    tbody td:last-child {
+        display: none;
+    }
+
+    thead th:last-child {
+        display: none;
+    }
+
+    tbody td input {
+        padding: 2px 0 !important;
+    }
+
+    /* Totals */
+    .totals-row.grand-total .value {
+        color: var(--black) !important;
+    }
+
+    /* Signatures */
+    .signature-col .sig-row input.sig-input {
+        border-bottom: 1px solid var(--gray-300) !important;
+    }
+
+    .payment-block .form-group input {
+        border-bottom: 1px solid var(--gray-300) !important;
+    }
+
+    .page-footer-accent {
+        position: fixed;
+        bottom: 5mm;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="page" id="receiptPage">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="company-name">DECOR BONJOUR</div>
+        <div class="company-details">
+            <span>ИНН 616205867239</span>
+            <span class="sep"></span>
+            <span>пр. Сиверса, 23</span>
+            <span class="sep"></span>
+            <span>+7 918 555 80 94; +7 918 555 80 96</span>
+        </div>
+        <div class="company-details">
+            <span>www.decorbonjour.com</span>
+            <span class="sep"></span>
+            <span>Instagram: decor_bonjour</span>
+        </div>
+    </div>
+
+    <div class="receipt-title">ТОВАРНЫЙ ЧЕК</div>
+
+    <!-- CLIENT & RECEIPT INFO -->
+    <div style="margin-top: 5mm;">
+        <div class="form-row">
+            <div class="form-group">
+                <label>ФИО клиента:</label>
+                <input type="text" id="clientName" placeholder="" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Тел. клиента:</label>
+                <input type="text" id="clientPhone" placeholder="" autocomplete="off">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Чек №</label>
+                <input type="text" id="receiptNumber" placeholder="" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Дата:</label>
+                <input type="date" id="receiptDate">
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCTS TABLE -->
+    <div class="table-container">
+        <table id="productsTable">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Наименование товара / услуги</th>
+                    <th>Артикул</th>
+                    <th>Кол-во</th>
+                    <th>Цена (₽)</th>
+                    <th>Сумма (₽)</th>
+                    <th class="no-print" style="width: 36px;"></th>
+                </tr>
+            </thead>
+            <tbody id="productsBody">
+            </tbody>
+        </table>
+        <button class="add-row-btn no-print" onclick="addRow()">
+            <span style="font-size: 16px; line-height: 1;">+</span> Добавить товар
+        </button>
+    </div>
+
+    <!-- DISCOUNT BLOCK -->
+    <div class="discount-block no-print">
+        <button class="discount-btn" id="btnDiscountPercent" onclick="activateDiscount('percent')">Скидка в %</button>
+        <button class="discount-btn" id="btnDiscountRub" onclick="activateDiscount('rub')">Скидка в ₽</button>
+        <div class="discount-input-wrap" id="discountInputWrap">
+            <input type="number" id="discountValue" min="0" step="any" placeholder="0" oninput="recalcAll()">
+            <span class="unit" id="discountUnit">%</span>
+            <button class="remove-discount-btn" onclick="removeDiscount()" title="Убрать скидку">✕</button>
+        </div>
+    </div>
+
+    <!-- TOTALS -->
+    <div class="totals-block">
+        <div class="totals-row">
+            <span class="label">Сумма товаров:</span>
+            <span class="value" id="subtotal">0,00 ₽</span>
+        </div>
+        <div class="totals-row discount-info" id="discountRow">
+            <span class="label" id="discountLabel">Скидка:</span>
+            <span class="value" id="discountDisplay">0,00 ₽</span>
+        </div>
+        <div class="totals-row grand-total">
+            <span class="label">Итого:</span>
+            <span class="value" id="grandTotal">0,00 ₽</span>
+        </div>
+        <div class="sum-words">
+            Сумма прописью: <strong id="sumWords">Ноль рублей 00 копеек</strong>
+        </div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="payment-block">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Предоплата (₽):</label>
+                <input type="number" id="prepayment" min="0" step="any" placeholder="0" oninput="recalcAll()">
+            </div>
+            <div class="form-group">
+                <label>Остаток к оплате (₽):</label>
+                <span class="remainder-value" id="remainder">0,00 ₽</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNATURES -->
+    <div class="signatures-block">
+        <div class="signature-col">
+            <div class="sig-label">Продавец:</div>
+            <div class="sig-row">
+                <span class="sig-field-label">ФИО</span>
+                <input type="text" class="sig-input" id="sellerName" placeholder="" autocomplete="off">
+            </div>
+            <div class="sig-row" style="margin-top: 6px;">
+                <span class="sig-field-label">Подпись</span>
+                <span class="sig-line"></span>
+            </div>
+        </div>
+        <div class="signature-col">
+            <div class="sig-label">Клиент:</div>
+            <div class="sig-row">
+                <span class="sig-field-label">ФИО</span>
+                <span class="sig-line" id="clientNameMirror"></span>
+            </div>
+            <div class="sig-row" style="margin-top: 6px;">
+                <span class="sig-field-label">Подпись</span>
+                <span class="sig-line"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT BUTTON -->
+    <div class="print-section no-print">
+        <button class="print-btn" onclick="printReceipt()">Печать</button>
+    </div>
+
+    <div class="page-footer-accent"></div>
+</div>
+
+<script>
+/* ================================================
+   DECOR BONJOUR — Receipt Application
+   ================================================ */
+
+// ---- State ----
+let discountType = null; // 'percent' | 'rub' | null
+
+// ---- Init ----
+document.addEventListener('DOMContentLoaded', () => {
+    // Set today's date
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    document.getElementById('receiptDate').value = `${yyyy}-${mm}-${dd}`;
+
+    // Add initial rows
+    addRow();
+    addRow();
+    addRow();
+
+    // Mirror client name
+    document.getElementById('clientName').addEventListener('input', function() {
+        document.getElementById('clientNameMirror').textContent = this.value;
+    });
+});
+
+// ---- Table Row Management ----
+function addRow() {
+    const tbody = document.getElementById('productsBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td class="row-num"></td>
+        <td><input type="text" class="name-input" placeholder="" autocomplete="off"></td>
+        <td><input type="text" class="number-input" placeholder="" autocomplete="off"></td>
+        <td><input type="number" class="number-input qty-input" min="0" step="any" placeholder="0" oninput="recalcAll()"></td>
+        <td><input type="number" class="number-input price-input" min="0" step="any" placeholder="0" oninput="recalcAll()"></td>
+        <td><span class="sum-display">0,00</span></td>
+        <td class="no-print"><button class="delete-row-btn" onclick="deleteRow(this)" title="Удалить строку">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+    renumberRows();
+}
+
+function deleteRow(btn) {
+    const tbody = document.getElementById('productsBody');
+    if (tbody.rows.length <= 1) return; // Keep at least 1 row
+    btn.closest('tr').remove();
+    renumberRows();
+    recalcAll();
+}
+
+function renumberRows() {
+    const rows = document.querySelectorAll('#productsBody tr');
+    rows.forEach((row, i) => {
+        row.querySelector('.row-num').textContent = i + 1;
+    });
+}
+
+// ---- Discount ----
+function activateDiscount(type) {
+    discountType = type;
+    const btnP = document.getElementById('btnDiscountPercent');
+    const btnR = document.getElementById('btnDiscountRub');
+    const wrap = document.getElementById('discountInputWrap');
+    const unit = document.getElementById('discountUnit');
+    const input = document.getElementById('discountValue');
+
+    btnP.classList.toggle('active', type === 'percent');
+    btnR.classList.toggle('active', type === 'rub');
+    wrap.classList.add('visible');
+    unit.textContent = type === 'percent' ? '%' : '₽';
+    input.value = '';
+    input.focus();
+    recalcAll();
+}
+
+function removeDiscount() {
+    discountType = null;
+    document.getElementById('btnDiscountPercent').classList.remove('active');
+    document.getElementById('btnDiscountRub').classList.remove('active');
+    document.getElementById('discountInputWrap').classList.remove('visible');
+    document.getElementById('discountValue').value = '';
+    recalcAll();
+}
+
+// ---- Recalculate Everything ----
+function recalcAll() {
+    const rows = document.querySelectorAll('#productsBody tr');
+    let subtotal = 0;
+
+    rows.forEach(row => {
+        const qty = parseFloat(row.querySelector('.qty-input')?.value) || 0;
+        const price = parseFloat(row.querySelector('.price-input')?.value) || 0;
+        const sum = qty * price;
+        row.querySelector('.sum-display').textContent = formatNumber(sum);
+        subtotal += sum;
+    });
+
+    // Subtotal
+    document.getElementById('subtotal').textContent = formatNumber(subtotal) + ' ₽';
+
+    // Discount
+    let discountAmount = 0;
+    const discountVal = parseFloat(document.getElementById('discountValue').value) || 0;
+    const discountRow = document.getElementById('discountRow');
+    const discountLabel = document.getElementById('discountLabel');
+    const discountDisplay = document.getElementById('discountDisplay');
+
+    if (discountType === 'percent' && discountVal > 0) {
+        discountAmount = subtotal * discountVal / 100;
+        discountRow.classList.add('visible');
+        discountLabel.textContent = `Скидка (${formatNumber(discountVal)}%):`;
+        discountDisplay.textContent = '−' + formatNumber(discountAmount) + ' ₽';
+    } else if (discountType === 'rub' && discountVal > 0) {
+        discountAmount = discountVal;
+        discountRow.classList.add('visible');
+        discountLabel.textContent = 'Скидка:';
+        discountDisplay.textContent = '−' + formatNumber(discountAmount) + ' ₽';
+    } else {
+        discountRow.classList.remove('visible');
+    }
+
+    // Grand total
+    const grandTotal = Math.max(0, subtotal - discountAmount);
+    document.getElementById('grandTotal').textContent = formatNumber(grandTotal) + ' ₽';
+
+    // Sum in words
+    document.getElementById('sumWords').textContent = sumToWords(grandTotal);
+
+    // Payment remainder
+    const prepayment = parseFloat(document.getElementById('prepayment').value) || 0;
+    const remainder = Math.max(0, grandTotal - prepayment);
+    document.getElementById('remainder').textContent = formatNumber(remainder) + ' ₽';
+}
+
+// ---- Format Number ----
+function formatNumber(n) {
+    return n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+// ---- SUM TO WORDS (Russian) ----
+function sumToWords(amount) {
+    if (amount === 0) return 'Ноль рублей 00 копеек';
+
+    const rubles = Math.floor(amount);
+    const kopecks = Math.round((amount - rubles) * 100);
+
+    const words = numberToWords(rubles);
+    const rubWord = getRubWord(rubles);
+    const kopStr = String(kopecks).padStart(2, '0');
+    const kopWord = getKopWord(kopecks);
+
+    // Capitalize first letter
+    const capitalized = words.charAt(0).toUpperCase() + words.slice(1);
+
+    return `${capitalized} ${rubWord} ${kopStr} ${kopWord}`;
+}
+
+function numberToWords(n) {
+    if (n === 0) return 'ноль';
+
+    const ones = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять',
+        'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать',
+        'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+    const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+    const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+
+    // Feminine forms for thousands
+    const onesFem = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять',
+        'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать',
+        'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+
+    function chunkToWords(num, feminine) {
+        if (num === 0) return '';
+        const parts = [];
+        const h = Math.floor(num / 100);
+        const remainder = num % 100;
+        const t = Math.floor(remainder / 10);
+        const o = remainder % 10;
+
+        if (h > 0) parts.push(hundreds[h]);
+
+        if (remainder >= 10 && remainder < 20) {
+            parts.push(feminine ? onesFem[remainder] : ones[remainder]);
+        } else {
+            if (t >= 2) parts.push(tens[t]);
+            if (o > 0) parts.push(feminine ? onesFem[o] : ones[o]);
+        }
+
+        return parts.join(' ');
+    }
+
+    function getThousandWord(num) {
+        const lastTwo = num % 100;
+        const lastOne = num % 10;
+        if (lastTwo >= 11 && lastTwo <= 19) return 'тысяч';
+        if (lastOne === 1) return 'тысяча';
+        if (lastOne >= 2 && lastOne <= 4) return 'тысячи';
+        return 'тысяч';
+    }
+
+    function getMillionWord(num) {
+        const lastTwo = num % 100;
+        const lastOne = num % 10;
+        if (lastTwo >= 11 && lastTwo <= 19) return 'миллионов';
+        if (lastOne === 1) return 'миллион';
+        if (lastOne >= 2 && lastOne <= 4) return 'миллиона';
+        return 'миллионов';
+    }
+
+    const parts = [];
+    const millions = Math.floor(n / 1000000);
+    const thousands = Math.floor((n % 1000000) / 1000);
+    const remainder = n % 1000;
+
+    if (millions > 0) {
+        parts.push(chunkToWords(millions, false) + ' ' + getMillionWord(millions));
+    }
+
+    if (thousands > 0) {
+        parts.push(chunkToWords(thousands, true) + ' ' + getThousandWord(thousands));
+    }
+
+    if (remainder > 0) {
+        parts.push(chunkToWords(remainder, false));
+    }
+
+    return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+function getRubWord(n) {
+    const lastTwo = n % 100;
+    const lastOne = n % 10;
+    if (lastTwo >= 11 && lastTwo <= 19) return 'рублей';
+    if (lastOne === 1) return 'рубль';
+    if (lastOne >= 2 && lastOne <= 4) return 'рубля';
+    return 'рублей';
+}
+
+function getKopWord(n) {
+    const lastTwo = n % 100;
+    const lastOne = n % 10;
+    if (lastTwo >= 11 && lastTwo <= 19) return 'копеек';
+    if (lastOne === 1) return 'копейка';
+    if (lastOne >= 2 && lastOne <= 4) return 'копейки';
+    return 'копеек';
+}
+
+// ---- Print ----
+function printReceipt() {
+    window.print();
+}
+</script>
+
+</body>
+</html>

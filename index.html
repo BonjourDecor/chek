@@ -473,29 +473,63 @@ tbody tr:hover { background: var(--gray-50); }
     border-bottom-color: var(--gold);
 }
 
-/* ===== PRINT BUTTON ===== */
-.print-section {
+/* ===== ACTION BUTTONS ===== */
+.actions-section {
     text-align: center;
     margin-top: 6mm;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-.print-btn {
-    padding: 10px 40px;
+.action-btn {
+    padding: 10px 28px;
     background: var(--black);
     color: var(--white);
     border: none;
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
     cursor: pointer;
     border-radius: 4px;
     transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.print-btn:hover {
+.action-btn:hover {
     background: var(--gold-dark);
+}
+
+.action-btn.btn-save {
+    background: var(--gold-dark);
+}
+
+.action-btn.btn-save:hover {
+    background: var(--gold);
+}
+
+.action-btn.btn-open {
+    background: var(--white);
+    color: var(--black);
+    border: 1.5px solid var(--gray-300);
+}
+
+.action-btn.btn-open:hover {
+    border-color: var(--gold);
+    color: var(--gold-dark);
+}
+
+.action-btn .btn-icon {
+    font-size: 15px;
+}
+
+#fileInput {
+    display: none;
 }
 
 /* ===== FOOTER ACCENT ===== */
@@ -542,8 +576,7 @@ tbody tr:hover { background: var(--gray-50); }
     .add-row-btn,
     .delete-row-btn,
     .discount-block,
-    .print-section,
-    .print-btn {
+    .actions-section {
         display: none !important;
     }
 
@@ -745,9 +778,12 @@ tbody tr:hover { background: var(--gray-50); }
         </div>
     </div>
 
-    <!-- PRINT BUTTON -->
-    <div class="print-section no-print">
-        <button class="print-btn" onclick="printReceipt()">Печать</button>
+    <!-- ACTION BUTTONS -->
+    <div class="actions-section no-print">
+        <button class="action-btn btn-save" onclick="saveReceipt()"><span class="btn-icon">💾</span> Сохранить</button>
+        <button class="action-btn btn-open" onclick="document.getElementById('fileInput').click()"><span class="btn-icon">📂</span> Открыть</button>
+        <button class="action-btn" onclick="printReceipt()"><span class="btn-icon">🖨</span> Печать</button>
+        <input type="file" id="fileInput" accept=".json" onchange="openReceipt(event)">
     </div>
 
     <div class="page-footer-accent"></div>
@@ -1001,6 +1037,112 @@ function getKopWord(n) {
     if (lastOne === 1) return 'копейка';
     if (lastOne >= 2 && lastOne <= 4) return 'копейки';
     return 'копеек';
+}
+
+// ---- Save Receipt to JSON file ----
+function saveReceipt() {
+    const data = collectReceiptData();
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    // Build filename: Чек_2026-08-02_Иванов.json
+    const date = document.getElementById('receiptDate').value || 'без_даты';
+    const client = document.getElementById('clientName').value.trim() || 'без_имени';
+    const safeName = client.replace(/[^a-zA-Zа-яА-ЯёЁ0-9\-_]/g, '_');
+    const filename = `Чек_${date}_${safeName}.json`;
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function collectReceiptData() {
+    const rows = [];
+    document.querySelectorAll('#productsBody tr').forEach(row => {
+        rows.push({
+            name: row.querySelector('.name-input')?.value || '',
+            article: row.querySelectorAll('input')[1]?.value || '',
+            qty: row.querySelector('.qty-input')?.value || '',
+            price: row.querySelector('.price-input')?.value || ''
+        });
+    });
+
+    return {
+        version: 1,
+        clientName: document.getElementById('clientName').value,
+        clientPhone: document.getElementById('clientPhone').value,
+        receiptNumber: document.getElementById('receiptNumber').value,
+        receiptDate: document.getElementById('receiptDate').value,
+        products: rows,
+        discountType: discountType,
+        discountValue: document.getElementById('discountValue').value,
+        prepayment: document.getElementById('prepayment').value,
+        sellerName: document.getElementById('sellerName').value
+    };
+}
+
+// ---- Open Receipt from JSON file ----
+function openReceipt(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            restoreReceiptData(data);
+        } catch (err) {
+            alert('Ошибка чтения файла. Убедитесь, что это сохранённый чек (.json)');
+        }
+    };
+    reader.readAsText(file);
+    // Reset input so same file can be loaded again
+    event.target.value = '';
+}
+
+function restoreReceiptData(data) {
+    // Restore simple fields
+    document.getElementById('clientName').value = data.clientName || '';
+    document.getElementById('clientPhone').value = data.clientPhone || '';
+    document.getElementById('receiptNumber').value = data.receiptNumber || '';
+    document.getElementById('receiptDate').value = data.receiptDate || '';
+    document.getElementById('prepayment').value = data.prepayment || '';
+    document.getElementById('sellerName').value = data.sellerName || '';
+
+    // Mirror client name
+    document.getElementById('clientNameMirror').textContent = data.clientName || '';
+
+    // Restore products table
+    const tbody = document.getElementById('productsBody');
+    tbody.innerHTML = '';
+    const products = data.products || [];
+    if (products.length === 0) {
+        addRow();
+    } else {
+        products.forEach(item => {
+            addRow();
+            const row = tbody.lastElementChild;
+            row.querySelector('.name-input').value = item.name || '';
+            row.querySelectorAll('input')[1].value = item.article || '';
+            row.querySelector('.qty-input').value = item.qty || '';
+            row.querySelector('.price-input').value = item.price || '';
+        });
+    }
+
+    // Restore discount
+    if (data.discountType && data.discountValue) {
+        activateDiscount(data.discountType);
+        document.getElementById('discountValue').value = data.discountValue;
+    } else {
+        removeDiscount();
+    }
+
+    recalcAll();
 }
 
 // ---- Print ----

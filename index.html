@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DECOR BONJOUR — Товарный чек</title>
+<!-- Приложение на экране «Домой» (iPhone) + офлайн -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1A1A1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Чек DB">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ===== RESET & BASE ===== */
@@ -69,6 +77,24 @@ body {
     color: var(--black);
     margin-bottom: 6px;
     text-transform: uppercase;
+}
+
+/* Логотип: в PNG много пустого поля, показываем только рисунок (орнамент + надпись) */
+.logo-wrap {
+    width: 64mm;
+    height: 34mm;
+    margin: 0 auto 3mm;
+    overflow: hidden;
+    position: relative;
+}
+.logo-wrap img {
+    position: absolute;
+    width: 106.7mm;   /* рисунок занимает ~60% ширины файла */
+    height: auto;
+    left: -21.3mm;    /* отступ слева 20% */
+    top: -6.4mm;      /* отступ сверху 9% высоты */
+    max-width: none;
+    display: block;
 }
 
 .company-details {
@@ -532,6 +558,18 @@ tbody tr:hover { background: var(--gray-50); }
     display: none;
 }
 
+/* ===== PDF MODE (снимок для PDF, как при печати) ===== */
+body.pdf-mode .page { box-shadow: none; margin: 0; zoom: 1 !important; }
+body.pdf-mode .no-print,
+body.pdf-mode .add-row-btn,
+body.pdf-mode .delete-row-btn,
+body.pdf-mode .discount-block,
+body.pdf-mode .actions-section { display: none !important; }
+body.pdf-mode thead th:last-child,
+body.pdf-mode tbody td:last-child { display: none; }
+body.pdf-mode tbody tr:hover { background: transparent; }
+body.pdf-mode .totals-row.grand-total .value { color: var(--black); }
+
 /* ===== FOOTER ACCENT ===== */
 .page-footer-accent {
     position: absolute;
@@ -541,6 +579,53 @@ tbody tr:hover { background: var(--gray-50); }
     width: 40px;
     height: 2px;
     background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* ===== PRINT HELP MODAL (iPhone) ===== */
+.print-help {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,26,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+}
+.print-help.visible { display: flex; }
+.print-help-box {
+    background: var(--white);
+    max-width: 420px;
+    width: 100%;
+    border-radius: 8px;
+    border-top: 3px solid var(--gold);
+    padding: 22px 20px 18px;
+    font-size: 15px;
+    line-height: 1.55;
+}
+.print-help-box h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+.print-help-box ol { padding-left: 20px; margin: 8px 0 14px; }
+.print-help-box li { margin-bottom: 6px; }
+.print-help-box .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.print-help-box button {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    cursor: pointer;
+    border: 1.5px solid var(--gray-300);
+    background: var(--white);
+    color: var(--black);
+}
+.print-help-box button.primary {
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
 }
 
 /* ===== DISCOUNT ROW HIDDEN TEXT ===== */
@@ -566,9 +651,10 @@ tbody tr:hover { background: var(--gray-50); }
     .page {
         width: 100%;
         min-height: auto;
-        margin: 0;
+        margin: 0 !important;
         padding: 0;
         box-shadow: none;
+        zoom: 1 !important;   /* уменьшение для телефона не влияет на печать */
     }
 
     /* Hide interactive elements */
@@ -645,7 +731,7 @@ tbody tr:hover { background: var(--gray-50); }
 
     <!-- HEADER -->
     <div class="header">
-        <div class="company-name">DECOR BONJOUR</div>
+        <div class="logo-wrap"><img src="images/logo.png" alt="DECOR BONJOUR"></div>
         <div class="company-details">
             <span>ИНН 616205867239</span>
             <span class="sep"></span>
@@ -782,11 +868,54 @@ tbody tr:hover { background: var(--gray-50); }
     <div class="actions-section no-print">
         <button class="action-btn btn-save" onclick="saveReceipt()"><span class="btn-icon">💾</span> Сохранить</button>
         <button class="action-btn btn-open" onclick="document.getElementById('fileInput').click()"><span class="btn-icon">📂</span> Открыть</button>
+        <button class="action-btn btn-open" onclick="makePdf()"><span class="btn-icon">📄</span> PDF</button>
         <button class="action-btn" onclick="printReceipt()"><span class="btn-icon">🖨</span> Печать</button>
         <input type="file" id="fileInput" accept=".json" onchange="openReceipt(event)">
     </div>
 
     <div class="page-footer-accent"></div>
+</div>
+
+<!-- PRINT HELP (iPhone) -->
+<div class="print-help no-print" id="printHelp" onclick="if(event.target===this)hidePrintHelp()">
+    <div class="print-help-box">
+        <h3>Как напечатать чек</h3>
+        <div id="printHelpInApp">
+            Этот браузер (Telegram, WhatsApp, Instagram и т.п.) не умеет печатать. Откройте чек в Safari:
+            <ol>
+                <li>Нажмите <b>⋯</b> или значок компаса вверху/внизу экрана → <b>«Открыть в Safari»</b>.</li>
+                <li>Если такого пункта нет, нажмите «Скопировать ссылку» ниже и вставьте её в Safari.</li>
+                <li>В Safari снова нажмите <b>«Печать»</b>.</li>
+            </ol>
+            <b>Важно:</b> перед переходом нажмите «Сохранить», чтобы не потерять заполненные данные, а в Safari откройте файл через «Открыть».
+        </div>
+        <div id="printHelpSafari">
+            Если окно печати не появилось, напечатайте через меню Safari:
+            <ol>
+                <li>Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой ↑).</li>
+                <li>Прокрутите список вниз и выберите <b>«Напечатать»</b>.</li>
+                <li>Выберите принтер или растяните превью двумя пальцами, чтобы сохранить PDF.</li>
+            </ol>
+        </div>
+        <div class="btns">
+            <button onclick="copyPageLink()">Скопировать ссылку</button>
+            <button onclick="hidePrintHelp(); makePdf();">Сделать PDF</button>
+            <button class="primary" onclick="hidePrintHelp()">Понятно</button>
+        </div>
+    </div>
+</div>
+
+<!-- PDF READY -->
+<div class="print-help no-print" id="pdfModal">
+    <div class="print-help-box">
+        <h3 id="pdfModalTitle">Создаю PDF…</h3>
+        <div id="pdfModalText">Секунду, формирую лист А4.</div>
+        <div class="btns" id="pdfModalBtns" style="margin-top:14px; display:none;">
+            <button class="primary" id="pdfShareBtn" onclick="sharePdf()">Сохранить / Печать</button>
+            <button onclick="openPdf()">Открыть PDF</button>
+            <button onclick="closePdfModal()">Закрыть</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -1039,26 +1168,57 @@ function getKopWord(n) {
     return 'копеек';
 }
 
-// ---- Save Receipt to JSON file ----
-function saveReceipt() {
-    const data = collectReceiptData();
-    const json = JSON.stringify(data, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+// ---- Platform helpers ----
+function isIOS() {
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
 
-    // Build filename: Чек_2026-08-02_Иванов.json
+function isStandalone() {
+    return window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+}
+
+function canShareFile(file) {
+    try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); }
+    catch (e) { return false; }
+}
+
+// Имя файла: Чек_2026-08-02_Иванов
+function receiptBaseName() {
     const date = document.getElementById('receiptDate').value || 'без_даты';
     const client = document.getElementById('clientName').value.trim() || 'без_имени';
     const safeName = client.replace(/[^a-zA-Zа-яА-ЯёЁ0-9\-_]/g, '_');
-    const filename = `Чек_${date}_${safeName}.json`;
+    return `Чек_${date}_${safeName}`;
+}
 
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+// ---- Save Receipt to JSON file ----
+function saveReceipt() {
+    const data = collectReceiptData();
+    const json = JSON.stringify(data, null, 2);
+    const filename = receiptBaseName() + '.json';
+    const blob = new Blob([json], { type: 'application/json' });
+
+    // В приложении на экране iPhone скачивание ненадёжно: используем меню «Поделиться» → «Сохранить в Файлы»
+    if (isIOS() && isStandalone()) {
+        const file = new File([blob], filename, { type: 'application/json' });
+        if (canShareFile(file)) {
+            navigator.share({ files: [file], title: filename }).catch(() => {});
+            return;
+        }
+    }
+    downloadBlob(blob, filename);
 }
 
 function collectReceiptData() {
@@ -1146,10 +1306,229 @@ function restoreReceiptData(data) {
 }
 
 // ---- Print ----
+// Во встроенных браузерах iPhone (Telegram, WhatsApp, Instagram) window.print() молча не работает.
+let printStarted = false;
+window.addEventListener('beforeprint', () => { printStarted = true; });
+if (window.matchMedia) {
+    const mq = window.matchMedia('print');
+    const onChange = e => { if (e.matches) printStarted = true; };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+}
+
+function isInAppBrowser() {
+    const ua = navigator.userAgent || '';
+    return /Instagram|FBAN|FBAV|Telegram|WhatsApp|VK|Line\/|MicroMessenger|YaBrowser.*Mobile.*WebView/i.test(ua) ||
+        (/iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua));
+}
+
 function printReceipt() {
-    window.print();
+    // В приложении на экране iPhone window.print() не работает — сразу делаем PDF
+    if (isStandalone() && isIOS()) {
+        makePdf();
+        return;
+    }
+    if (isInAppBrowser()) {
+        showPrintHelp(true);
+        return;
+    }
+    printStarted = false;
+    try {
+        window.print();
+    } catch (e) {
+        showPrintHelp(false);
+        return;
+    }
+    // Если окно печати так и не появилось, показываем инструкцию
+    setTimeout(() => {
+        if (!printStarted) showPrintHelp(false);
+    }, 1500);
+}
+
+function showPrintHelp(inApp) {
+    document.getElementById('printHelpInApp').style.display = inApp ? 'block' : 'none';
+    document.getElementById('printHelpSafari').style.display = inApp ? 'none' : 'block';
+    document.getElementById('printHelp').classList.add('visible');
+}
+
+function hidePrintHelp() {
+    document.getElementById('printHelp').classList.remove('visible');
+}
+
+function copyPageLink() {
+    const url = location.href;
+    const done = () => alert('Ссылка скопирована. Откройте Safari и вставьте её в адресную строку.');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, () => prompt('Скопируйте ссылку:', url));
+    } else {
+        prompt('Скопируйте ссылку:', url);
+    }
+}
+
+// ---- PDF (работает без интернета: библиотеки лежат рядом с index.html) ----
+let pdfFile = null;
+let pdfUrl = null;
+
+function formatDateRu(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+    const [y, m, d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+}
+
+// В копии страницы заменяем поля ввода обычным текстом с теми же стилями
+function inputsToText(originalRoot, clonedRoot) {
+    const originals = originalRoot.querySelectorAll('input');
+    const clones = clonedRoot.querySelectorAll('input');
+    clones.forEach((input, i) => {
+        const src = originals[i];
+        if (!src || src.type === 'file') return;
+        const cs = window.getComputedStyle(src);
+        const span = clonedRoot.ownerDocument.createElement('span');
+        span.textContent = src.type === 'date' ? formatDateRu(src.value) : src.value;
+        span.style.cssText = [
+            'display:block',
+            'flex:' + cs.flex,
+            'width:' + (cs.flexGrow !== '0' ? 'auto' : cs.width),
+            'min-height:' + cs.height,
+            'box-sizing:border-box',
+            'padding:' + cs.padding,
+            'border-bottom:' + cs.borderBottom,
+            'font-family:' + cs.fontFamily,
+            'font-size:' + cs.fontSize,
+            'font-weight:' + cs.fontWeight,
+            'color:' + cs.color,
+            'text-align:' + cs.textAlign,
+            'line-height:' + cs.height,
+            'white-space:nowrap',
+            'overflow:hidden'
+        ].join(';');
+        input.parentNode.replaceChild(span, input);
+    });
+}
+
+function showPdfModal(state, text) {
+    const modal = document.getElementById('pdfModal');
+    const title = document.getElementById('pdfModalTitle');
+    const body = document.getElementById('pdfModalText');
+    const btns = document.getElementById('pdfModalBtns');
+    modal.classList.add('visible');
+    if (state === 'working') {
+        title.textContent = 'Создаю PDF…';
+        body.textContent = 'Секунду, формирую лист А4.';
+        btns.style.display = 'none';
+    } else if (state === 'ready') {
+        title.textContent = 'PDF готов';
+        body.innerHTML = text;
+        btns.style.display = 'flex';
+    } else {
+        title.textContent = 'Не удалось создать PDF';
+        body.textContent = text;
+        btns.style.display = 'flex';
+        document.getElementById('pdfShareBtn').style.display = 'none';
+    }
+}
+
+function closePdfModal() {
+    document.getElementById('pdfModal').classList.remove('visible');
+    document.getElementById('pdfShareBtn').style.display = '';
+}
+
+async function makePdf() {
+    if (!window.html2canvas || !window.jspdf) {
+        showPdfModal('error', 'Модуль PDF не загрузился. Откройте приложение один раз с интернетом, чтобы оно сохранилось в памяти телефона.');
+        return;
+    }
+    showPdfModal('working');
+    const page = document.getElementById('receiptPage');
+    document.body.classList.add('pdf-mode');
+    try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const canvas = await window.html2canvas(page, {
+            scale: 2,
+            backgroundColor: '#FFFFFF',
+            useCORS: true,
+            logging: false,
+            windowWidth: 1000,
+            onclone: (doc) => {
+                const clonedPage = doc.getElementById('receiptPage');
+                inputsToText(page, clonedPage);
+                clonedPage.style.minHeight = 'auto';
+                clonedPage.style.paddingBottom = '10mm';
+            }
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = 210, pageH = 297;
+        let imgW = pageW;
+        let imgH = canvas.height * imgW / canvas.width;
+        if (imgH > pageH) {            // всегда ровно один лист А4
+            imgH = pageH;
+            imgW = canvas.width * imgH / canvas.height;
+        }
+        const x = (pageW - imgW) / 2;
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, 0, imgW, imgH);
+
+        const blob = pdf.output('blob');
+        const filename = receiptBaseName() + '.pdf';
+        pdfFile = new File([blob], filename, { type: 'application/pdf' });
+        if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+        pdfUrl = URL.createObjectURL(blob);
+
+        const hint = canShareFile(pdfFile)
+            ? `<b>${filename}</b><br>Нажмите «Сохранить / Печать» → <b>«Сохранить в Файлы»</b> или <b>«Напечатать»</b>.`
+            : `<b>${filename}</b><br>Нажмите «Сохранить / Печать», чтобы скачать файл.`;
+        showPdfModal('ready', hint);
+    } catch (e) {
+        console.error(e);
+        showPdfModal('error', 'Ошибка при создании PDF: ' + (e && e.message ? e.message : e));
+    } finally {
+        document.body.classList.remove('pdf-mode');
+    }
+}
+
+function sharePdf() {
+    if (!pdfFile) return;
+    if (canShareFile(pdfFile)) {
+        // Меню iPhone: «Сохранить в Файлы», «Напечатать», AirDrop, WhatsApp, Telegram…
+        navigator.share({ files: [pdfFile], title: pdfFile.name }).catch(() => {});
+    } else {
+        downloadBlob(pdfFile, pdfFile.name);
+    }
+}
+
+function openPdf() {
+    if (!pdfUrl) return;
+    const w = window.open(pdfUrl, '_blank');
+    if (!w) location.href = pdfUrl;
+}
+
+// ---- Телефон: лист А4 целиком по ширине экрана ----
+function fitPageToScreen() {
+    const page = document.getElementById('receiptPage');
+    page.style.zoom = '';
+    const pageW = page.offsetWidth + 16;           // ширина листа + небольшой отступ
+    const screenW = document.documentElement.clientWidth;
+    if (screenW < pageW) {
+        page.style.zoom = (screenW / pageW).toFixed(4);
+        page.style.marginTop = '8px';
+    } else {
+        page.style.marginTop = '';
+    }
+}
+window.addEventListener('resize', fitPageToScreen);
+window.addEventListener('orientationchange', () => setTimeout(fitPageToScreen, 300));
+document.addEventListener('DOMContentLoaded', fitPageToScreen);
+
+// ---- Офлайн-режим: Service Worker ----
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW:', err));
+    });
 }
 </script>
+<script src="html2canvas.min.js" defer></script>
+<script src="jspdf.umd.min.js" defer></script>
 
 </body>
 </html>

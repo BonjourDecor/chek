@@ -1,0 +1,15 @@
+{
+  "name": "DECOR BONJOUR — Товарный чек",
+  "short_name": "Чек DB",
+  "description": "Формирование, сохранение и печать товарного чека DECOR BONJOUR",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F5F5",
+  "theme_color": "#1A1A1A",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
